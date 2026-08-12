@@ -1,54 +1,199 @@
+const socket = io();
+
 const cells = document.querySelectorAll(".cell");
 
-const statusText = document.getElementById("status");
+const homeScreen =
+    document.getElementById("homeScreen");
 
-const winnerPopup = document.getElementById("winnerPopup");
+const waitingScreen =
+    document.getElementById("waitingScreen");
 
-const winnerMessage = document.getElementById("winnerMessage");
+const gameScreen =
+    document.getElementById("gameScreen");
 
-const nameScreen = document.getElementById("nameScreen");
+const playerNameInput =
+    document.getElementById("playerName");
 
-const game = document.getElementById("game");
+const roomInput =
+    document.getElementById("roomInput");
+
+const roomCode =
+    document.getElementById("roomCode");
+
+const gameRoom =
+    document.getElementById("gameRoom");
+
+const statusText =
+    document.getElementById("status");
+
+const homeMessage =
+    document.getElementById("homeMessage");
+
+const winnerPopup =
+    document.getElementById("winnerPopup");
+
+const winnerMessage =
+    document.getElementById("winnerMessage");
+
+
+let mySymbol = "";
+
+let myName = "";
+
+let currentRoom = "";
 
 let gameOver = false;
 
-let playerXName = "";
 
-let playerOName = "";
+// ----------------------------
+// CREATE ROOM
+// ----------------------------
 
+function createRoom() {
 
-// Start Game
-function startGame() {
+    myName =
+        playerNameInput.value.trim();
 
-    playerXName =
-        document.getElementById("playerX").value.trim();
+    if (myName === "") {
 
-    playerOName =
-        document.getElementById("playerO").value.trim();
-
-
-    // Check names
-    if (playerXName === "" || playerOName === "") {
-
-        alert("Please enter both player names.");
+        homeMessage.textContent =
+            "Please enter your name.";
 
         return;
     }
 
 
-    // Hide name screen
-    nameScreen.style.display = "none";
-
-    // Show game
-    game.style.display = "block";
-
-
-    statusText.textContent =
-        playerXName + "'s Turn (X)";
+    socket.emit(
+        "create_room",
+        {
+            name: myName
+        }
+    );
 }
 
 
-// Make Move
+// ----------------------------
+// ROOM CREATED
+// ----------------------------
+
+socket.on("room_created", data => {
+
+    currentRoom = data.room;
+
+    mySymbol = data.symbol;
+
+
+    roomCode.textContent =
+        currentRoom;
+
+
+    homeScreen.classList.add("hidden");
+
+    waitingScreen.classList.remove("hidden");
+
+
+    gameRoom.textContent =
+        "Room: " + currentRoom;
+});
+
+
+// ----------------------------
+// JOIN ROOM
+// ----------------------------
+
+function joinRoom() {
+
+    myName =
+        playerNameInput.value.trim();
+
+    const room =
+        roomInput.value.trim().toUpperCase();
+
+
+    if (myName === "") {
+
+        homeMessage.textContent =
+            "Please enter your name.";
+
+        return;
+    }
+
+
+    if (room.length !== 4) {
+
+        homeMessage.textContent =
+            "Enter a valid 4-character room code.";
+
+        return;
+    }
+
+
+    socket.emit(
+        "join_room_game",
+        {
+            room: room,
+            name: myName
+        }
+    );
+}
+
+
+// ----------------------------
+// JOINED ROOM
+// ----------------------------
+
+socket.on("game_joined", data => {
+
+    currentRoom = data.room;
+
+    mySymbol = data.symbol;
+
+
+    waitingScreen.classList.add("hidden");
+
+    homeScreen.classList.add("hidden");
+
+    gameScreen.classList.remove("hidden");
+
+
+    gameRoom.textContent =
+        "Room: " + currentRoom;
+
+    statusText.textContent =
+        "Waiting for game to start...";
+});
+
+
+// ----------------------------
+// GAME STARTED
+// ----------------------------
+
+socket.on("game_started", data => {
+
+    waitingScreen.classList.add("hidden");
+
+    homeScreen.classList.add("hidden");
+
+    gameScreen.classList.remove("hidden");
+
+
+    data.board.forEach((value, index) => {
+
+        cells[index].textContent =
+            value;
+
+    });
+
+
+    updateTurn(data.turn);
+
+});
+
+
+// ----------------------------
+// MAKE MOVE
+// ----------------------------
+
 function makeMove(position) {
 
     if (gameOver) {
@@ -56,156 +201,174 @@ function makeMove(position) {
     }
 
 
-    fetch("/move", {
-
-        method: "POST",
-
-        headers: {
-            "Content-Type": "application/json"
-        },
-
-        body: JSON.stringify({
+    socket.emit(
+        "make_move",
+        {
+            room: currentRoom,
             position: position
-        })
-
-    })
-
-    .then(response => response.json())
-
-    .then(data => {
-
-        if (data.error) {
-
-            alert(data.error);
-
-            return;
         }
-
-
-        // Update board
-        data.board.forEach((value, index) => {
-
-            cells[index].textContent = value;
-
-        });
-
-
-        // Winner
-        if (data.winner) {
-
-            let winnerName;
-
-            if (data.winner === "X") {
-
-                winnerName = playerXName;
-
-            } else {
-
-                winnerName = playerOName;
-
-            }
-
-
-            statusText.textContent =
-                winnerName + " Wins!";
-
-
-            winnerMessage.textContent =
-                winnerName + " Wins!";
-
-
-            winnerPopup.classList.add("show");
-
-
-            gameOver = true;
-
-            return;
-        }
-
-
-        // Draw
-        if (data.draw) {
-
-            statusText.textContent =
-                "Game Draw!";
-
-            winnerMessage.textContent =
-                "It's a Draw!";
-
-            winnerPopup.classList.add("show");
-
-            gameOver = true;
-
-            return;
-        }
-
-
-        // Next player
-        if (data.current_player === "X") {
-
-            statusText.textContent =
-                playerXName + "'s Turn (X)";
-
-        } else {
-
-            statusText.textContent =
-                playerOName + "'s Turn (O)";
-        }
-
-    })
-
-    .catch(error => {
-
-        console.error("Error:", error);
-
-    });
+    );
 }
 
 
-// Restart current game
-function resetGame() {
+// ----------------------------
+// GAME UPDATE
+// ----------------------------
 
-    fetch("/reset", {
+socket.on("game_update", data => {
 
-        method: "POST"
+    data.board.forEach((value, index) => {
 
-    })
+        cells[index].textContent =
+            value;
 
-    .then(response => response.json())
+    });
 
-    .then(data => {
 
-        // Clear board
-        data.board.forEach((value, index) => {
+    // Winner
+    if (data.winner) {
 
-            cells[index].textContent = value;
+        gameOver = true;
 
-        });
+
+        winnerMessage.textContent =
+            data.winner_name +
+            " Wins!";
+
+
+        winnerPopup.classList.add("show");
 
 
         statusText.textContent =
-            playerXName + "'s Turn (X)";
+            data.winner_name +
+            " Wins!";
 
 
-        gameOver = false;
+        return;
+    }
 
 
-        // Hide popup
-        winnerPopup.classList.remove("show");
+    // Draw
+    if (data.draw) {
 
-    })
+        gameOver = true;
 
-    .catch(error => {
 
-        console.error("Error:", error);
+        winnerMessage.textContent =
+            "It's a Draw!";
 
-    });
+
+        winnerPopup.classList.add("show");
+
+
+        statusText.textContent =
+            "Game Draw!";
+
+
+        return;
+    }
+
+
+    updateTurn(data.turn);
+
+});
+
+
+// ----------------------------
+// TURN
+// ----------------------------
+
+function updateTurn(turn) {
+
+    if (turn === mySymbol) {
+
+        statusText.textContent =
+            "Your Turn (" +
+            mySymbol +
+            ")";
+
+    } else {
+
+        statusText.textContent =
+            "Opponent's Turn (" +
+            turn +
+            ")";
+
+    }
 }
 
 
-// Play Again
+// ----------------------------
+// ERROR
+// ----------------------------
+
+socket.on("error_message", data => {
+
+    alert(data.message);
+
+});
+
+
+// ----------------------------
+// RESET
+// ----------------------------
+
+function resetGame() {
+
+    socket.emit(
+        "reset_game",
+        {
+            room: currentRoom
+        }
+    );
+
+}
+
+
+// ----------------------------
+// RESET RESPONSE
+// ----------------------------
+
+socket.on("game_reset", data => {
+
+    data.board.forEach((value, index) => {
+
+        cells[index].textContent =
+            value;
+
+    });
+
+
+    gameOver = false;
+
+
+    winnerPopup.classList.remove("show");
+
+
+    updateTurn(data.turn);
+
+});
+
+
+// ----------------------------
+// PLAY AGAIN
+// ----------------------------
+
 function playAgain() {
 
     resetGame();
 
 }
+
+
+// ----------------------------
+// PLAYER LEFT
+// ----------------------------
+
+socket.on("player_left", data => {
+
+    alert(data.message);
+
+    gameOver = true;
+
+});

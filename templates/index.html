@@ -2,53 +2,116 @@
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Tic-Tac-Toe</title>
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0">
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
+    <title>Online Tic-Tac-Toe</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}">
+
+    <script
+        src="https://cdn.socket.io/4.8.1/socket.io.min.js">
+    </script>
+
 </head>
+
 
 <body>
 
-    <!-- Player Name Screen -->
-    <div id="nameScreen" class="name-screen">
 
-        <div class="name-box">
+<!-- HOME SCREEN -->
 
-            <h1>🎮 Tic-Tac-Toe</h1>
+<div id="homeScreen" class="screen">
 
-            <h2>Enter Player Names</h2>
-
-            <input
-                type="text"
-                id="playerX"
-                placeholder="Player X Name"
-                maxlength="20">
-
-            <input
-                type="text"
-                id="playerO"
-                placeholder="Player O Name"
-                maxlength="20">
-
-            <button class="start-button" onclick="startGame()">
-                Start Game
-            </button>
-
-        </div>
-
-    </div>
-
-
-    <!-- Game -->
-    <div class="game" id="game">
+    <div class="card">
 
         <h1>🎮 Tic-Tac-Toe</h1>
 
-        <h2 id="status">Player X's Turn</h2>
+        <input
+            id="playerName"
+            type="text"
+            placeholder="Enter your name"
+            maxlength="20">
+
+
+        <button onclick="createRoom()">
+            Create Room
+        </button>
+
+
+        <div class="separator">
+            OR
+        </div>
+
+
+        <input
+            id="roomInput"
+            type="text"
+            placeholder="Enter Room Code"
+            maxlength="4">
+
+
+        <button onclick="joinRoom()">
+            Join Room
+        </button>
+
+
+        <p id="homeMessage"></p>
+
+    </div>
+
+</div>
+
+
+
+<!-- WAITING SCREEN -->
+
+<div id="waitingScreen" class="screen hidden">
+
+    <div class="card">
+
+        <h1>Room Created 🎉</h1>
+
+        <p>Share this room code:</p>
+
+        <div id="roomCode" class="room-code">
+            ABCD
+        </div>
+
+        <p>
+            Waiting for another player...
+        </p>
+
+        <div class="loader"></div>
+
+    </div>
+
+</div>
+
+
+
+<!-- GAME SCREEN -->
+
+<div id="gameScreen" class="screen hidden">
+
+    <div class="game-card">
+
+        <h1>🎮 Tic-Tac-Toe</h1>
+
+        <div id="gameRoom">
+            Room: -
+        </div>
+
+        <h2 id="status">
+            Waiting...
+        </h2>
+
 
         <div class="board">
 
@@ -66,38 +129,56 @@
 
         </div>
 
-        <button class="reset" onclick="resetGame()">
+
+        <button
+            class="reset"
+            onclick="resetGame()">
+
             Restart Game
+
         </button>
 
     </div>
 
+</div>
 
-    <!-- Winner Popup -->
-    <div id="winnerPopup" class="popup">
 
-        <div class="popup-content">
 
-            <div class="trophy">🏆</div>
+<!-- WINNER POPUP -->
 
-            <h1 id="winnerMessage">
-                Player Wins!
-            </h1>
+<div id="winnerPopup" class="popup">
 
-            <div class="confetti">
-                🎉 🎊 🎉 🎊 🎉
-            </div>
+    <div class="popup-content">
 
-            <button onclick="playAgain()" class="play-again">
-                Play Again
-            </button>
-
+        <div class="trophy">
+            🏆
         </div>
+
+        <h1 id="winnerMessage">
+            Player Wins!
+        </h1>
+
+        <div class="confetti">
+            🎉 🎊 🎉 🎊 🎉
+        </div>
+
+        <button
+            onclick="playAgain()"
+            class="play-again">
+
+            Play Again
+
+        </button>
 
     </div>
 
+</div>
 
-    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+<script
+    src="{{ url_for('static', filename='script.js') }}">
+</script>
+
 
 </body>
 
