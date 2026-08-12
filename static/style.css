@@ -1,0 +1,334 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f2f2f2;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    min-height: 100vh;
+}
+
+.game {
+    text-align: center;
+    background: white;
+
+    padding: 30px;
+    border-radius: 15px;
+
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+}
+
+h1 {
+    margin-bottom: 10px;
+}
+
+h2 {
+    margin-bottom: 20px;
+}
+
+.board {
+    display: grid;
+
+    grid-template-columns: repeat(3, 100px);
+    grid-template-rows: repeat(3, 100px);
+
+    gap: 5px;
+
+    margin: auto;
+}
+
+.cell {
+    font-size: 40px;
+    font-weight: bold;
+
+    background: #ffffff;
+
+    border: 2px solid #333;
+
+    cursor: pointer;
+}
+
+.cell:hover {
+    background: #eeeeee;
+}
+
+.reset {
+    margin-top: 25px;
+
+    padding: 12px 25px;
+
+    font-size: 16px;
+
+    border: none;
+    border-radius: 8px;
+
+    background: #333;
+    color: white;
+
+    cursor: pointer;
+}
+
+.reset:hover {
+    background: #555;
+}
+
+@media (max-width: 500px) {
+
+    .board {
+        grid-template-columns: repeat(3, 80px);
+        grid-template-rows: repeat(3, 80px);
+    }
+
+    .cell {
+        font-size: 30px;
+    }
+}
+
+/* Winner Popup */
+
+.popup {
+    position: fixed;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 100%;
+
+    background: rgba(0, 0, 0, 0.7);
+
+    display: none;
+
+    justify-content: center;
+    align-items: center;
+
+    z-index: 1000;
+}
+
+
+.popup.show {
+    display: flex;
+
+    animation: fadeIn 0.4s ease;
+}
+
+
+.popup-content {
+    background: white;
+
+    padding: 40px;
+
+    border-radius: 20px;
+
+    text-align: center;
+
+    min-width: 300px;
+
+    animation: winnerPop 0.6s ease;
+}
+
+
+.trophy {
+    font-size: 70px;
+
+    animation: trophyBounce 1s infinite;
+}
+
+
+.popup-content h1 {
+    font-size: 32px;
+
+    margin: 15px 0;
+}
+
+
+.confetti {
+    font-size: 30px;
+
+    margin: 20px 0;
+
+    animation: confettiMove 1s infinite alternate;
+}
+
+
+.play-again {
+    padding: 12px 30px;
+
+    border: none;
+
+    border-radius: 8px;
+
+    background: #333;
+
+    color: white;
+
+    font-size: 17px;
+
+    cursor: pointer;
+}
+
+
+.play-again:hover {
+    transform: scale(1.05);
+}
+
+
+/* Popup animation */
+
+@keyframes fadeIn {
+
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+
+@keyframes winnerPop {
+
+    0% {
+        transform: scale(0.5);
+        opacity: 0;
+    }
+
+    70% {
+        transform: scale(1.1);
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+
+@keyframes trophyBounce {
+
+    0% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-15px);
+    }
+
+    100% {
+        transform: translateY(0);
+    }
+}
+
+
+@keyframes confettiMove {
+
+    from {
+        transform: translateY(0);
+    }
+
+    to {
+        transform: translateY(-10px);
+    }
+}
+
+
+/* Name Screen */
+
+.name-screen {
+    min-height: 100vh;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+}
+
+
+.name-box {
+    background: white;
+
+    padding: 40px;
+
+    border-radius: 20px;
+
+    text-align: center;
+
+    width: 350px;
+
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+}
+
+
+.name-box h1 {
+    margin-bottom: 10px;
+}
+
+
+.name-box h2 {
+    margin-bottom: 25px;
+}
+
+
+.name-box input {
+    display: block;
+
+    width: 100%;
+
+    padding: 12px;
+
+    margin: 12px 0;
+
+    border: 2px solid #ddd;
+
+    border-radius: 8px;
+
+    font-size: 16px;
+
+    outline: none;
+}
+
+
+.name-box input:focus {
+    border-color: #333;
+}
+
+
+.start-button {
+    width: 100%;
+
+    padding: 13px;
+
+    margin-top: 10px;
+
+    border: none;
+
+    border-radius: 8px;
+
+    background: #333;
+
+    color: white;
+
+    font-size: 17px;
+
+    cursor: pointer;
+}
+
+
+.start-button:hover {
+    background: #555;
+}
+
+
+/* Hide game initially */
+
+#game {
+    display: none;
+}

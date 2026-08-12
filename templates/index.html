@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Tic-Tac-Toe</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <!-- Player Name Screen -->
+    <div id="nameScreen" class="name-screen">
+
+        <div class="name-box">
+
+            <h1>🎮 Tic-Tac-Toe</h1>
+
+            <h2>Enter Player Names</h2>
+
+            <input
+                type="text"
+                id="playerX"
+                placeholder="Player X Name"
+                maxlength="20">
+
+            <input
+                type="text"
+                id="playerO"
+                placeholder="Player O Name"
+                maxlength="20">
+
+            <button class="start-button" onclick="startGame()">
+                Start Game
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- Game -->
+    <div class="game" id="game">
+
+        <h1>🎮 Tic-Tac-Toe</h1>
+
+        <h2 id="status">Player X's Turn</h2>
+
+        <div class="board">
+
+            <button class="cell" onclick="makeMove(0)"></button>
+            <button class="cell" onclick="makeMove(1)"></button>
+            <button class="cell" onclick="makeMove(2)"></button>
+
+            <button class="cell" onclick="makeMove(3)"></button>
+            <button class="cell" onclick="makeMove(4)"></button>
+            <button class="cell" onclick="makeMove(5)"></button>
+
+            <button class="cell" onclick="makeMove(6)"></button>
+            <button class="cell" onclick="makeMove(7)"></button>
+            <button class="cell" onclick="makeMove(8)"></button>
+
+        </div>
+
+        <button class="reset" onclick="resetGame()">
+            Restart Game
+        </button>
+
+    </div>
+
+
+    <!-- Winner Popup -->
+    <div id="winnerPopup" class="popup">
+
+        <div class="popup-content">
+
+            <div class="trophy">🏆</div>
+
+            <h1 id="winnerMessage">
+                Player Wins!
+            </h1>
+
+            <div class="confetti">
+                🎉 🎊 🎉 🎊 🎉
+            </div>
+
+            <button onclick="playAgain()" class="play-again">
+                Play Again
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+
+</html>
